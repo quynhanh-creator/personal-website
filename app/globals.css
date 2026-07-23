@@ -1,0 +1,94 @@
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#fff}
+body{color:#111;font-family:'Times New Roman',Times,serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:#111;text-decoration:none;transition:color .25s ease;cursor:pointer}
+button{font-family:inherit}
+::selection{background:#FFDE59;color:#111}
+::-moz-selection{background:#FFDE59;color:#111}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes softIn{from{opacity:0}to{opacity:1}}
+@keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+
+.page{min-height:100vh;display:flex;flex-direction:column;padding:118px 40px 0;animation:fadeUp .6s ease both}
+
+/* shared QA logo — same size everywhere (Home, Writing, Projects, detail pages) */
+.qa-logo{width:72px;height:72px;object-fit:contain}
+
+/* wordmark bar */
+#wordmark{position:fixed;top:0;left:0;right:0;height:92px;z-index:50;background:#fff;display:flex;align-items:center;padding:0 36px}
+
+/* footer */
+.foot{display:flex;gap:20px;justify-content:center;align-items:center;padding:64px 0 30px;font-size:14px;color:#8f897c}
+.foot a{color:#8f897c}
+.foot a:hover{color:#111}
+.foot .dot{color:#d8d2c4}
+
+/* home */
+.home section{position:relative;height:100vh;width:100%;overflow:hidden}
+.hero-tagline{position:absolute;top:50%;right:72%;transform:translateY(-50%);width:30vw;max-width:30vw;padding-left:40px;text-align:right;z-index:10;animation:fadeUp .9s ease both}
+.hero-tagline p{margin:0;font-size:clamp(16px,1.35vw,22px);line-height:1.55;color:#3b372f;font-style:italic;transition:opacity .2s ease}
+/* Centered at 50% vertically, so its half-height must clear the footer.
+   Reserving ~180px top+bottom => max-height guarantees clearance from the
+   footer links across 720 / 900 / 1080px viewport heights. Width capped at
+   40vw. Both caps + width/height:auto keep the aspect ratio undistorted. */
+.hero-video{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:8;border-radius:6px;overflow:hidden;line-height:0;box-shadow:0 24px 70px -44px rgba(30,26,16,.4)}
+.hero-video video{display:block;width:auto;height:auto;max-width:40vw;max-height:calc(100vh - 180px)}
+.hotspot{position:absolute;z-index:9}
+.home-logo{position:absolute;top:24px;left:36px;z-index:12}
+.nav-link{position:absolute;z-index:12;color:#111}
+a.underline-y:hover{text-decoration:underline;text-decoration-color:#FFDE59;text-underline-offset:7px;text-decoration-thickness:2px}
+.home-social{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);z-index:12;display:flex;gap:22px;font-size:14px;color:#8f897c}
+.home-social a{color:#8f897c}
+.home-social a:hover{color:#111}
+.home-social .dot{color:#d8d2c4}
+
+/* writing list */
+.writing-wrap{flex:1;width:100%;max-width:860px;margin:0 auto}
+.cats{display:flex;flex-wrap:wrap;align-items:baseline;gap:18px;margin:0 0 46px;font-size:20px;color:#8f897c}
+.cats a{padding-bottom:3px;border-bottom:2px solid transparent;color:#8f897c}
+.cats a:hover{color:#111}
+.cats a.active{color:#111;border-bottom:2px solid #FFDE59}
+.post-row{display:flex;align-items:baseline;justify-content:space-between;gap:24px;padding:26px 0;border-bottom:1px solid #ece7db;cursor:pointer}
+.post-row:hover{background:linear-gradient(90deg,rgba(255,222,89,.14),transparent 70%)}
+.post-row .title{font-size:clamp(21px,2vw,28px);line-height:1.25;color:#111}
+.post-row .read{flex:none;font-size:15px;font-style:italic;color:#a39d8e}
+
+/* post detail */
+.article{flex:1;width:100%;max-width:680px;margin:0 auto}
+.back{font-size:15px;font-style:italic;color:#a39d8e}
+.back:hover{color:#111}
+.article h1{margin:26px 0 10px;font-size:clamp(30px,3.6vw,46px);font-weight:400;line-height:1.12;letter-spacing:-.01em}
+.article .meta{font-size:15px;font-style:italic;color:#a39d8e;margin-bottom:44px}
+.article p{margin:0 0 24px;font-size:20px;line-height:1.85;color:#2b2820}
+
+/* projects grid */
+.projects-wrap{flex:1;width:100%;max-width:1000px;margin:0 auto}
+.projects-wrap .lead{margin:0 0 40px;font-size:22px;font-style:italic;color:#8f897c}
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:36px 28px}
+.proj-card{cursor:pointer}
+.thumb{width:100%;aspect-ratio:4/3;overflow:hidden;background-color:#f3efe4;background-image:repeating-linear-gradient(135deg,#ece6d6 0 12px,#f6f2e8 12px 24px);display:flex;align-items:center;justify-content:center;transition:transform .4s ease}
+.proj-card:hover .thumb{transform:scale(1.015)}
+.thumb span{font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.08em;color:#b3ab98;text-transform:uppercase}
+.proj-card .name{margin-top:14px;font-size:22px;color:#111}
+
+/* project case study */
+.case{flex:1;width:100%;max-width:920px;margin:0 auto}
+.cover{width:100%;aspect-ratio:16/9;margin:24px 0 34px;overflow:hidden;background-color:#f3efe4;background-image:repeating-linear-gradient(135deg,#ece6d6 0 16px,#f6f2e8 16px 32px);display:flex;align-items:center;justify-content:center}
+.cover span{font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.1em;color:#b3ab98;text-transform:uppercase}
+.case h1{margin:0 0 8px;font-size:clamp(32px,4vw,52px);font-weight:400;line-height:1.1;letter-spacing:-.01em}
+.case .sub{font-size:16px;font-style:italic;color:#a39d8e;margin-bottom:26px}
+.case .desc{margin:0 0 50px;font-size:20px;line-height:1.8;color:#2b2820;max-width:660px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.gcell{width:100%;aspect-ratio:1/1;overflow:hidden;background-color:#f3efe4;background-image:repeating-linear-gradient(135deg,#ece6d6 0 12px,#f6f2e8 12px 24px);display:flex;align-items:center;justify-content:center}
+.gcell span{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.08em;color:#b3ab98;text-transform:uppercase}
+
+/* modal */
+.modal-overlay{position:fixed;inset:0;z-index:80;background:rgba(28,24,15,.28);display:flex;align-items:center;justify-content:center;padding:24px;animation:softIn .3s ease both;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.modal-box{position:relative;background:#fff;max-width:520px;width:100%;padding:48px 46px 44px;box-shadow:0 40px 90px -40px rgba(30,26,16,.5);animation:modalIn .4s cubic-bezier(.2,.8,.2,1) both;border-top:3px solid #FFDE59}
+.modal-close{position:absolute;top:18px;right:22px;font-size:22px;color:#a39d8e;line-height:1}
+.modal-close:hover{color:#111}
+.modal-box p{margin:0 0 26px;font-size:20px;line-height:1.7;color:#2b2820}
+.modal-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.modal-email{font-size:24px;color:#111;border-bottom:2px solid #FFDE59;padding-bottom:2px}
+.copy-btn{font-family:'Times New Roman',Times,serif;font-size:14px;font-style:italic;background:none;border:1px solid #e2dccc;color:#8f897c;padding:6px 14px;cursor:pointer;border-radius:2px}
+.copy-btn:hover{border-color:#111;color:#111}

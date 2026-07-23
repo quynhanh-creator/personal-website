@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quynh Anh</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#fff}
+  body{color:#111;font-family:'Times New Roman',Times,serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:#111;text-decoration:none;transition:color .25s ease;cursor:pointer}
+  ::selection{background:#FFDE59;color:#111}
+  ::-moz-selection{background:#FFDE59;color:#111}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @keyframes softIn{from{opacity:0}to{opacity:1}}
+  @keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+
+  .hidden{display:none!important}
+  .page{min-height:100vh;display:flex;flex-direction:column;padding:118px 40px 0;animation:fadeUp .6s ease both}
+
+  /* wordmark bar */
+  #wordmark{position:fixed;top:0;left:0;right:0;height:76px;z-index:50;background:#fff;display:flex;align-items:center;padding:0 40px}
+  #wordmark img{height:56px;width:auto;object-fit:contain}
+
+  /* footer */
+  .foot{display:flex;gap:20px;justify-content:center;align-items:center;padding:64px 0 30px;font-size:14px;color:#8f897c}
+  .foot a{color:#8f897c}
+  .foot a:hover{color:#111}
+  .foot .dot{color:#d8d2c4}
+
+  /* home */
+  #home section{position:relative;height:100vh;width:100%;overflow:hidden}
+  .hero-tagline{position:absolute;top:50%;right:72%;transform:translateY(-50%);width:30vw;max-width:30vw;padding-left:40px;text-align:right;z-index:10;animation:fadeUp .9s ease both}
+  .hero-tagline p{margin:0;font-size:clamp(16px,1.35vw,22px);line-height:1.55;color:#3b372f;font-style:italic;transition:opacity .2s ease}
+  .hero-video{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40vw;z-index:8;border-radius:6px;overflow:hidden;line-height:0;box-shadow:0 24px 70px -44px rgba(30,26,16,.4)}
+  .hero-video video{display:block;width:100%;height:auto}
+  .hotspot{position:absolute;z-index:9}
+  .home-logo{position:absolute;top:24px;left:36px;z-index:12;width:72px;height:72px;object-fit:contain}
+  .nav-link{position:absolute;z-index:12;color:#111}
+  a.underline-y:hover{text-decoration:underline;text-decoration-color:#FFDE59;text-underline-offset:7px;text-decoration-thickness:2px}
+  .home-social{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);z-index:12;display:flex;gap:22px;font-size:14px;color:#8f897c}
+  .home-social a{color:#8f897c}
+  .home-social a:hover{color:#111}
+  .home-social .dot{color:#d8d2c4}
+
+  /* writing list */
+  .writing-wrap{flex:1;width:100%;max-width:860px;margin:0 auto}
+  .cats{display:flex;flex-wrap:wrap;align-items:baseline;gap:18px;margin:0 0 46px;font-size:20px;color:#8f897c}
+  .cats a{padding-bottom:3px;border-bottom:2px solid transparent;color:#8f897c}
+  .cats a:hover{color:#111}
+  .cats a.active{color:#111;border-bottom:2px solid #FFDE59}
+  .post-row{display:flex;align-items:baseline;justify-content:space-between;gap:24px;padding:26px 0;border-bottom:1px solid #ece7db;cursor:pointer}
+  .post-row:hover{background:linear-gradient(90deg,rgba(255,222,89,.14),transparent 70%)}
+  .post-row .title{font-size:clamp(21px,2vw,28px);line-height:1.25;color:#111}
+  .post-row .read{flex:none;font-size:15px;font-style:italic;color:#a39d8e}
+
+  /* post detail */
+  .article{flex:1;width:100%;max-width:680px;margin:0 auto}
+  .back{font-size:15px;font-style:italic;color:#a39d8e}
+  .back:hover{color:#111}
+  .article h1{margin:26px 0 10px;font-size:clamp(30px,3.6vw,46px);font-weight:400;line-height:1.12;letter-spacing:-.01em}
+  .article .meta{font-size:15px;font-style:italic;color:#a39d8e;margin-bottom:44px}
+  .article p{margin:0 0 24px;font-size:20px;line-height:1.85;color:#2b2820}
+
+  /* projects grid */
+  .projects-wrap{flex:1;width:100%;max-width:1000px;margin:0 auto}
+  .projects-wrap .lead{margin:0 0 40px;font-size:22px;font-style:italic;color:#8f897c}
+  .projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:36px 28px}
+  .proj-card{cursor:pointer}
+  .thumb{width:100%;aspect-ratio:4/3;overflow:hidden;background-color:#f3efe4;background-image:repeating-linear-gradient(135deg,#ece6d6 0 12px,#f6f2e8 12px 24px);display:flex;align-items:center;justify-content:center;transition:transform .4s ease}
+  .proj-card:hover .thumb{transform:scale(1.015)}
+  .thumb span{font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.08em;color:#b3ab98;text-transform:uppercase}
+  .proj-card .name{margin-top:14px;font-size:22px;color:#111}
+
+  /* project case study */
+  .case{flex:1;width:100%;max-width:920px;margin:0 auto}
+  .cover{width:100%;aspect-ratio:16/9;margin:24px 0 34px;overflow:hidden;background-color:#f3efe4;background-image:repeating-linear-gradient(135deg,#ece6d6 0 16px,#f6f2e8 16px 32px);display:flex;align-items:center;justify-content:center}
+  .cover span{font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.1em;color:#b3ab98;text-transform:uppercase}
+  .case h1{margin:0 0 8px;font-size:clamp(32px,4vw,52px);font-weight:400;line-height:1.1;letter-spacing:-.01em}
+  .case .sub{font-size:16px;font-style:italic;color:#a39d8e;margin-bottom:26px}
+  .case .desc{margin:0 0 50px;font-size:20px;line-height:1.8;color:#2b2820;max-width:660px}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+  .gcell{width:100%;aspect-ratio:1/1;overflow:hidden;background-color:#f3efe4;background-image:repeating-linear-gradient(135deg,#ece6d6 0 12px,#f6f2e8 12px 24px);display:flex;align-items:center;justify-content:center}
+  .gcell span{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.08em;color:#b3ab98;text-transform:uppercase}
+
+  /* modal */
+  #modal{position:fixed;inset:0;z-index:80;background:rgba(28,24,15,.28);display:flex;align-items:center;justify-content:center;padding:24px;animation:softIn .3s ease both;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  .modal-box{position:relative;background:#fff;max-width:520px;width:100%;padding:48px 46px 44px;box-shadow:0 40px 90px -40px rgba(30,26,16,.5);animation:modalIn .4s cubic-bezier(.2,.8,.2,1) both;border-top:3px solid #FFDE59}
+  .modal-close{position:absolute;top:18px;right:22px;font-size:22px;color:#a39d8e;line-height:1}
+  .modal-close:hover{color:#111}
+  .modal-box p{margin:0 0 26px;font-size:20px;line-height:1.7;color:#2b2820}
+  .modal-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .modal-email{font-size:24px;color:#111;border-bottom:2px solid #FFDE59;padding-bottom:2px}
+  .copy-btn{font-family:'Times New Roman',Times,serif;font-size:14px;font-style:italic;background:none;border:1px solid #e2dccc;color:#8f897c;padding:6px 14px;cursor:pointer;border-radius:2px}
+  .copy-btn:hover{border-color:#111;color:#111}
+</style>
+</head>
+<body>
+
+<!-- wordmark (all pages except home) -->
+<div id="wordmark" class="hidden">
+  <a data-nav="home" style="display:flex;align-items:center;line-height:0"><img src="logo 3.png" alt="Quynh Anh"></a>
+</div>
+
+<!-- ============ HOME ============ -->
+<div id="home">
+  <section>
+    <div class="hero-tagline">
+      <p id="heroText"></p>
+    </div>
+
+    <div class="hero-video">
+      <video autoplay loop muted playsinline preload="auto">
+        <source src="Hero looping background video 3.mp4" type="video/mp4">
+      </video>
+      <div class="hotspot" data-hero="1" style="left:35.1%;top:30.3%;width:24.7%;height:29.5%"></div>
+      <div class="hotspot" data-hero="2" style="left:14.4%;top:19.1%;width:25.5%;height:35.9%"></div>
+      <div class="hotspot" data-hero="3" style="left:41.5%;top:8%;width:13.5%;height:11.1%"></div>
+    </div>
+
+    <img class="home-logo" src="logo 3.png" alt="Quynh Anh">
+
+    <a class="nav-link underline-y" data-modal="open" style="top:32px;right:40px;font-size:19px">Have a sip?</a>
+    <a class="nav-link underline-y" data-nav="writing" style="bottom:34px;left:40px;font-size:20px">Writing</a>
+    <a class="nav-link underline-y" data-nav="projects" style="bottom:34px;right:40px;font-size:20px">Projects</a>
+
+    <div class="home-social">
+      <a href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+      <span class="dot">·</span>
+      <a data-modal="open">Email</a>
+      <span class="dot">·</span>
+      <a href="https://linkedin.com" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </section>
+</div>
+
+<!-- ============ WRITING LIST ============ -->
+<div id="writing" class="page hidden">
+  <div class="writing-wrap">
+    <div class="cats" id="cats"></div>
+    <div id="postList"></div>
+  </div>
+  <footer class="foot"></footer>
+</div>
+
+<!-- ============ POST DETAIL ============ -->
+<div id="post" class="page hidden">
+  <article class="article">
+    <a class="back" data-nav="writing">← Writing</a>
+    <h1 id="postTitle"></h1>
+    <div class="meta" id="postMeta"></div>
+    <div id="postBody"></div>
+  </article>
+  <footer class="foot"></footer>
+</div>
+
+<!-- ============ PROJECTS GRID ============ -->
+<div id="projects" class="page hidden">
+  <div class="projects-wrap">
+    <p class="lead">A few things I've made.</p>
+    <div class="projects-grid" id="projectGrid"></div>
+  </div>
+  <footer class="foot"></footer>
+</div>
+
+<!-- ============ PROJECT CASE STUDY ============ -->
+<div id="project" class="page hidden">
+  <article class="case">
+    <a class="back" data-nav="projects">← Projects</a>
+    <div class="cover"><span id="projCover"></span></div>
+    <h1 id="projName"></h1>
+    <div class="sub" id="projSub"></div>
+    <p class="desc" id="projDesc"></p>
+    <div class="gallery" id="projGallery"></div>
+  </article>
+  <footer class="foot"></footer>
+</div>
+
+<!-- ============ HAVE A SIP MODAL ============ -->
+<div id="modal" class="hidden">
+  <div class="modal-box">
+    <a class="modal-close" data-modal="close">×</a>
+    <p>Hey, I love talking with you guys!<br>So if you wanna have a sip, drop me a message &lt;3</p>
+    <div class="modal-actions">
+      <a class="modal-email" href="mailto:quynhanh2202ib@gmail.com">Email: quynhanh2202ib@gmail.com</a>
+      <button class="copy-btn" id="copyBtn">sao chép</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const POSTS=[
+  {id:'p1',cat:'Working',title:'Những điều nhỏ tôi học được khi xây một sản phẩm',read:'8 phút đọc',body:[
+    'Mỗi sản phẩm bắt đầu từ một câu hỏi rất nhỏ: điều gì đang làm phiền người dùng của mình mỗi ngày? Tôi học được rằng câu trả lời hiếm khi nằm ở tính năng lớn, mà ở những chi tiết ta dễ bỏ qua.',
+    'Có những tuần tôi chỉ sửa đúng một dòng chữ, đổi đúng một khoảng cách. Nhưng chính những điều nhỏ đó lại là thứ khiến người dùng cảm thấy được lắng nghe.',
+    'Xây dựng, với tôi, không phải là thêm vào cho đủ, mà là biết dừng lại đúng lúc. Sự trống trải có chủ đích cũng là một loại thiết kế.',
+    'Và cuối cùng, mọi sản phẩm tốt đều là một cuộc trò chuyện dài — giữa người làm ra nó và những người sẽ sống cùng nó mỗi ngày.']},
+  {id:'p2',cat:'Living',title:'Viết mỗi ngày, dù chỉ một dòng',read:'5 phút đọc',body:[
+    'Tôi bắt đầu viết không phải vì có điều gì lớn lao để nói, mà vì sợ quên mất những suy nghĩ thoáng qua trong ngày.',
+    'Một dòng mỗi ngày nghe có vẻ ít ỏi, nhưng sau một năm, đó là ba trăm sáu mươi lăm lần tôi dừng lại và thật sự nhìn vào chính mình.',
+    'Viết là cách tôi làm chậm lại thời gian, giữ lại những điều đáng lẽ đã trôi đi.']},
+  {id:'p3',cat:'Designing',title:'Khoảng lặng giữa các bản thiết kế',read:'6 phút đọc',body:[
+    'Người ta thường nghĩ thiết kế là thêm vào: thêm màu, thêm hiệu ứng, thêm sự sinh động. Nhưng những bản thiết kế tôi yêu thích nhất lại là những bản biết chừa lại khoảng trống.',
+    'Khoảng lặng không phải là chỗ chưa hoàn thành. Nó là nơi để mắt người xem được nghỉ, để nội dung được thở.',
+    'Tôi học cách tin vào sự tối giản không phải vì nó dễ, mà vì nó đòi hỏi ta phải thật sự hiểu điều gì là quan trọng.']},
+  {id:'p4',cat:'Living',title:'Gặp gỡ những người xa lạ',read:'4 phút đọc',body:[
+    'Mỗi cuộc trò chuyện với một người lạ là một cánh cửa mở ra thế giới mà tôi chưa từng biết đến.',
+    'Tôi tin rằng kết nối thật sự bắt đầu từ sự tò mò chân thành — không phải để lấy điều gì, mà chỉ để hiểu thêm một con người.']},
+  {id:'p5',cat:'Designing',title:'Tại sao tôi thích những giao diện yên tĩnh',read:'10 phút đọc',body:[
+    'Một giao diện yên tĩnh không cố gắng gây ấn tượng ngay lập tức. Nó chờ bạn đến, rồi lặng lẽ ở bên cạnh.',
+    'Trong một thế giới đầy thông báo và chuyển động, sự tĩnh lặng trở thành một điều xa xỉ — và cũng là điều tôi muốn trao cho người dùng của mình.',
+    'Chuyển động, nếu có, nên giống như hơi thở: nhẹ, đều, và gần như vô hình.']}
+];
+const PROJECTS=[
+  {id:'j1',name:'Tĩnh',sub:'Meditation app · 2024',desc:'Một ứng dụng thiền nhỏ, tập trung vào hơi thở và sự yên lặng. Không bảng xếp hạng, không chuỗi ngày, chỉ có bạn và một khoảng lặng mỗi sáng.',gallery:['gallery 01','gallery 02','gallery 03']},
+  {id:'j2',name:'Sổ',sub:'Journaling tool · 2023',desc:'Công cụ viết nhật ký tối giản, khuyến khích viết một dòng mỗi ngày. Giao diện lấy cảm hứng từ những cuốn sổ tay giấy mộc.',gallery:['gallery 01','gallery 02','gallery 03']},
+  {id:'j3',name:'Mộc',sub:'Furniture studio · 2023',desc:'Bộ nhận diện và website cho một xưởng nội thất gỗ thủ công. Chậm rãi, ấm áp, và rất con người.',gallery:['gallery 01','gallery 02','gallery 03','gallery 04']},
+  {id:'j4',name:'Ao Nhà',sub:'Community platform · 2022',desc:'Một nền tảng cộng đồng nhỏ cho những người thích chia sẻ câu chuyện đời thường, không thuật toán, không quảng cáo.',gallery:['gallery 01','gallery 02','gallery 03']},
+  {id:'j5',name:'Giấy',sub:'Reading app · 2022',desc:'Ứng dụng đọc tập trung vào chữ nghĩa và sự yên tĩnh, với chế độ đọc mô phỏng cảm giác của trang giấy thật.',gallery:['gallery 01','gallery 02','gallery 03']}
+];
+const CATS=['Tất cả','Designing','Living','Working'];
+const DEFAULT_TAGLINE="Hi, I'm Quynh Anh. I enjoy building things, writing what I learn and connecting with other people.";
+const HERO_LINES={
+  1:"I was born in the Year of the Horse—maybe that's why I enjoy running",
+  2:"My element is Willow Wood",
+  3:"my zodiac sign is Pisces—so it's probably no surprise that I often cry when watching movies :)"
+};
+
+const state={page:'home',postId:null,projectId:null,category:'Tất cả',modal:false};
+
+const PAGES=['home','writing','post','projects','project'];
+function $(id){return document.getElementById(id);}
+
+function render(){
+  PAGES.forEach(p=>$(p).classList.toggle('hidden',state.page!==p));
+  $('wordmark').classList.toggle('hidden',state.page==='home');
+  $('modal').classList.toggle('hidden',!state.modal);
+
+  if(state.page==='writing') renderWriting();
+  if(state.page==='post') renderPost();
+  if(state.page==='projects') renderProjects();
+  if(state.page==='project') renderProject();
+}
+
+function renderWriting(){
+  const cats=$('cats'); cats.innerHTML='';
+  CATS.forEach(c=>{
+    const a=document.createElement('a');
+    a.textContent=c;
+    if(c===state.category) a.className='active';
+    a.onclick=()=>{state.category=c;render();};
+    cats.appendChild(a);
+  });
+  const list=$('postList'); list.innerHTML='';
+  POSTS.filter(p=>state.category==='Tất cả'||p.cat===state.category).forEach(p=>{
+    const row=document.createElement('div');
+    row.className='post-row';
+    row.innerHTML=`<span class="title"></span><span class="read"></span>`;
+    row.querySelector('.title').textContent=p.title;
+    row.querySelector('.read').textContent=p.read;
+    row.onclick=()=>go({page:'post',postId:p.id});
+    list.appendChild(row);
+  });
+}
+
+function renderPost(){
+  const p=POSTS.find(x=>x.id===state.postId)||{title:'',read:'',body:[]};
+  $('postTitle').textContent=p.title;
+  $('postMeta').textContent=p.read;
+  const body=$('postBody'); body.innerHTML='';
+  p.body.forEach(par=>{const el=document.createElement('p');el.textContent=par;body.appendChild(el);});
+}
+
+function renderProjects(){
+  const grid=$('projectGrid'); grid.innerHTML='';
+  PROJECTS.forEach(p=>{
+    const card=document.createElement('div');
+    card.className='proj-card';
+    card.innerHTML=`<div class="thumb"><span></span></div><div class="name"></div>`;
+    card.querySelector('.thumb span').textContent=p.name+' — thumbnail';
+    card.querySelector('.name').textContent=p.name;
+    card.onclick=()=>go({page:'project',projectId:p.id});
+    grid.appendChild(card);
+  });
+}
+
+function renderProject(){
+  const p=PROJECTS.find(x=>x.id===state.projectId)||{name:'',sub:'',desc:'',gallery:[]};
+  $('projCover').textContent=p.name+' — cover image';
+  $('projName').textContent=p.name;
+  $('projSub').textContent=p.sub;
+  $('projDesc').textContent=p.desc;
+  const g=$('projGallery'); g.innerHTML='';
+  p.gallery.forEach(name=>{const c=document.createElement('div');c.className='gcell';const s=document.createElement('span');s.textContent=name;c.appendChild(s);g.appendChild(c);});
+}
+
+function go(patch){Object.assign(state,patch);try{window.scrollTo(0,0);}catch(e){}render();}
+
+// hero tagline
+let heroTimer=null,pendingHero=null;
+function swapHero(text){
+  if(text===pendingHero) return;
+  pendingHero=text;
+  const el=$('heroText');
+  clearTimeout(heroTimer);
+  el.style.opacity='0';
+  heroTimer=setTimeout(()=>{el.textContent=text;el.style.opacity='1';},200);
+}
+
+// footers
+document.querySelectorAll('.foot').forEach(f=>{
+  f.innerHTML=`<a href="https://github.com" target="_blank" rel="noopener">GitHub</a><span class="dot">·</span><a data-modal="open">Email</a><span class="dot">·</span><a href="https://linkedin.com" target="_blank" rel="noopener">LinkedIn</a>`;
+});
+
+// event delegation
+document.addEventListener('click',e=>{
+  const nav=e.target.closest('[data-nav]');
+  if(nav){e.preventDefault();go({page:nav.dataset.nav,postId:null,projectId:null});return;}
+  const m=e.target.closest('[data-modal]');
+  if(m){e.preventDefault();
+    if(m.dataset.modal==='open'){state.modal=true;}
+    else{state.modal=false;$('copyBtn').textContent='sao chép';}
+    render();return;}
+  if(e.target.id==='modal'){state.modal=false;$('copyBtn').textContent='sao chép';render();}
+});
+document.addEventListener('mouseover',e=>{
+  const h=e.target.closest('.hotspot');
+  if(h) swapHero(HERO_LINES[h.dataset.hero]);
+});
+document.addEventListener('mouseout',e=>{
+  const h=e.target.closest('.hotspot');
+  if(h) swapHero(DEFAULT_TAGLINE);
+});
+$('copyBtn').addEventListener('click',e=>{
+  e.stopPropagation();
+  try{navigator.clipboard.writeText('quynhanh2202ib@gmail.com');}catch(err){}
+  $('copyBtn').textContent='đã sao chép ✓';
+});
+
+$('heroText').textContent=DEFAULT_TAGLINE;
+render();
+</script>
+</body>
+</html>
