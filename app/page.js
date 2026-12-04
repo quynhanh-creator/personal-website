@@ -2,30 +2,19 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import {
-  POSTS, PROJECTS, CATS, EMAIL, GITHUB, LINKEDIN,
-  TAGS, PROJECT_COLORS, GALLERY_TINTS, HERO_ICONS,
+  POSTS, PROJECTS, EMAIL, GITHUB, LINKEDIN,
+  PROJECT_COLORS, GALLERY_TINTS, HERO_ICONS,
 } from './data';
 
 // Views are addressed by the URL hash so links can be shared and the
-// browser's back button works: #writing, #post-p1, #projects, #project-j1.
+// browser's back button works: #writing, #projects, #project-j1.
+// Posts live on Substack, so Writing rows link out to them.
 function parseHash(hash) {
   const h = (hash || '').replace(/^#/, '');
   if (h === 'writing' || h === 'projects') return { page: h };
-  if (h.startsWith('post-')) return { page: 'post', id: h.slice(5) };
+  if (h.startsWith('post-')) return { page: 'writing' };
   if (h.startsWith('project-')) return { page: 'project', id: h.slice(8) };
   return { page: 'home' };
-}
-
-function Accent({ text, word }) {
-  const i = word ? text.indexOf(word) : -1;
-  if (i < 0) return text;
-  return (
-    <>
-      {text.slice(0, i)}
-      <span className="it">{word}</span>
-      {text.slice(i + word.length)}
-    </>
-  );
 }
 
 function Contacts({ onEmail }) {
@@ -87,37 +76,23 @@ function Home({ onSip }) {
   );
 }
 
-function Writing({ cat, setCat }) {
-  const list = POSTS.filter((p) => cat === 'Tất cả' || p.cat === cat);
+function Writing() {
   return (
     <main className="wrap" style={{ maxWidth: 860 }}>
-      <div className="cats" role="group" aria-label="Lọc theo chủ đề">
-        {CATS.map((c) => (
-          <button key={c} type="button" aria-pressed={c === cat} onClick={() => setCat(c)}>{c}</button>
-        ))}
-      </div>
+      <p className="lead h">Writing what <span className="it">I learn.</span></p>
       <div className="list">
-        {list.map((p) => (
-          <a key={p.id} className="row" href={`#post-${p.id}`}>
-            <span className="t">{p.title} <span className="arr">→</span></span>
-            <span className="r">{p.read}</span>
+        {POSTS.map((p) => (
+          <a key={p.id} className="row" href={p.url} target="_blank" rel="noopener noreferrer">
+            <span className="tw">
+              <span className="t">{p.title} <span className="arr">↗</span></span>
+              <span className="sub">{p.sub}</span>
+            </span>
+            <span className="r">{p.date} · {p.read}</span>
           </a>
         ))}
       </div>
+      <p className="more">Đọc thêm trên <a href="https://qunhanhnguynth.substack.com" target="_blank" rel="noopener noreferrer">Substack <span className="arr">↗</span></a></p>
     </main>
-  );
-}
-
-function Post({ post }) {
-  const [bg, fg] = TAGS[post.cat] || ['#F5F5F5', '#555555'];
-  return (
-    <article className="wrap post" style={{ maxWidth: 680 }}>
-      <a className="back" href="#writing">← Writing</a><br />
-      <span className="tag" style={{ background: bg, color: fg }}>{post.cat}</span>
-      <h1 className="h"><Accent text={post.title} word={post.accent} /></h1>
-      <p className="m">{post.read}</p>
-      {post.body.map((t, i) => <p key={i} className="b">{t}</p>)}
-    </article>
   );
 }
 
@@ -190,7 +165,6 @@ function SipModal({ onClose }) {
 
 export default function Site() {
   const [route, setRoute] = useState({ page: 'home' });
-  const [cat, setCat] = useState('Tất cả');
   const [sip, setSip] = useState(false);
 
   useEffect(() => {
@@ -217,10 +191,7 @@ export default function Site() {
 
   let view;
   if (route.page === 'writing') {
-    view = <Shell onEmail={openSip}><Writing cat={cat} setCat={setCat} /></Shell>;
-  } else if (route.page === 'post') {
-    const post = POSTS.find((p) => p.id === route.id);
-    view = <Shell onEmail={openSip}>{post ? <Post post={post} /> : <Writing cat={cat} setCat={setCat} />}</Shell>;
+    view = <Shell onEmail={openSip}><Writing /></Shell>;
   } else if (route.page === 'projects') {
     view = <Shell onEmail={openSip}><Projects /></Shell>;
   } else if (route.page === 'project') {
