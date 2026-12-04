@@ -14,7 +14,7 @@ export const PROJECTS = [
 
 export const EMAIL = 'quynhanh2202ib@gmail.com';
 export const GITHUB = 'https://github.com/quynhanh-creator';
-export const LINKEDIN = 'https://linkedin.com';
+export const LINKEDIN = 'https://www.linkedin.com/in/nguyenquynhanh22/';
 
 // Project thumbnail/cover colours, in PROJECTS order (background, text).
 export const PROJECT_COLORS = [['#6B65F5', '#FFFFFF'], ['#73D5D4', '#171717'], ['#A6D94D', '#171717'], ['#F5CE65', '#171717'], ['#A98AE5', '#171717']];
