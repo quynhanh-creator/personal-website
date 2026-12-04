@@ -1,197 +1,239 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback } from 'react';
-import { POSTS, PROJECTS, CATS, DEFAULT_TAGLINE, HERO_LINES } from './data';
+import { useState, useEffect, useCallback } from 'react';
+import {
+  POSTS, PROJECTS, CATS, EMAIL, GITHUB, LINKEDIN,
+  TAGS, PROJECT_COLORS, GALLERY_TINTS, HERO_ICONS,
+} from './data';
 
-const EMAIL = 'quynhanh2202ib@gmail.com';
+// Views are addressed by the URL hash so links can be shared and the
+// browser's back button works: #writing, #post-p1, #projects, #project-j1.
+function parseHash(hash) {
+  const h = (hash || '').replace(/^#/, '');
+  if (h === 'writing' || h === 'projects') return { page: h };
+  if (h.startsWith('post-')) return { page: 'post', id: h.slice(5) };
+  if (h.startsWith('project-')) return { page: 'project', id: h.slice(8) };
+  return { page: 'home' };
+}
 
-function Footer({ onEmail }) {
+function Accent({ text, word }) {
+  const i = word ? text.indexOf(word) : -1;
+  if (i < 0) return text;
   return (
-    <footer className="foot">
-      <a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <span className="dot">·</span>
-      <a onClick={onEmail}>Email</a>
-      <span className="dot">·</span>
-      <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-    </footer>
+    <>
+      {text.slice(0, i)}
+      <span className="it">{word}</span>
+      {text.slice(i + word.length)}
+    </>
   );
 }
 
-export default function Home() {
-  const [page, setPage] = useState('home');
-  const [postId, setPostId] = useState(null);
-  const [projectId, setProjectId] = useState(null);
-  const [category, setCategory] = useState('Tất cả');
-  const [modal, setModal] = useState(false);
-  const [copyLabel, setCopyLabel] = useState('sao chép');
-  const [heroText, setHeroText] = useState(DEFAULT_TAGLINE);
-  const [heroOpacity, setHeroOpacity] = useState(1);
+function Contacts({ onEmail }) {
+  return (
+    <>
+      <a href={GITHUB} target="_blank" rel="noopener noreferrer">GitHub</a>
+      <span className="dot" aria-hidden="true">·</span>
+      <a href={`mailto:${EMAIL}`} onClick={onEmail}>Email</a>
+      <span className="dot" aria-hidden="true">·</span>
+      <a href={LINKEDIN} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </>
+  );
+}
 
-  const pendingHero = useRef(DEFAULT_TAGLINE);
-  const heroTimer = useRef(null);
+function Shell({ onEmail, children }) {
+  return (
+    <div className="page view">
+      <header className="top">
+        <a className="pill" href="#">← Home</a>
+      </header>
+      {children}
+      <footer className="foot"><Contacts onEmail={onEmail} /></footer>
+    </div>
+  );
+}
 
-  const go = useCallback((next) => {
-    setPage(next.page);
-    setPostId(next.postId ?? null);
-    setProjectId(next.projectId ?? null);
-    try { window.scrollTo(0, 0); } catch (e) {}
-  }, []);
+function Home({ onSip }) {
+  return (
+    <div className="stage view">
+      <div className="sip">
+        <button type="button" className="cta" onClick={onSip}>Have a sip? <span className="arr">→</span></button>
+      </div>
+      {HERO_ICONS.map((ic) => (
+        <img
+          key={ic.name}
+          className="sc"
+          src={`/3d/${ic.name}.png`}
+          alt=""
+          style={{
+            left: `${ic.left}%`, top: `${ic.top}%`, width: `${ic.width}vw`, animationDelay: `${ic.delay}s`,
+            '--ml': ic.m[0], '--mt': ic.m[1], '--mw': ic.m[2],
+          }}
+        />
+      ))}
+      <h1 className="hi h">Hi, I&apos;m <span className="it">Quynh Anh.</span></h1>
+      <div className="me"><img src="/portrait.jpg" alt="Ảnh chân dung Quỳnh Anh" /></div>
+      <div className="bigs">
+        <a className="big bl" href="#writing">
+          <small style={{ color: '#6B65F5' }}>01 · {POSTS.length} bài viết</small>
+          <b>Writing <span className="arr l">←</span></b>
+        </a>
+        <a className="big br" href="#projects">
+          <small style={{ color: '#F45B25' }}>02 · {PROJECTS.length} projects</small>
+          <b>Projects <span className="arr">→</span></b>
+        </a>
+      </div>
+      <nav className="contact" aria-label="Liên hệ"><Contacts onEmail={onSip} /></nav>
+    </div>
+  );
+}
 
-  const swapHero = useCallback((text) => {
-    if (text === pendingHero.current) return;
-    pendingHero.current = text;
-    clearTimeout(heroTimer.current);
-    setHeroOpacity(0);
-    heroTimer.current = setTimeout(() => {
-      setHeroText(text);
-      setHeroOpacity(1);
-    }, 200);
-  }, []);
+function Writing({ cat, setCat }) {
+  const list = POSTS.filter((p) => cat === 'Tất cả' || p.cat === cat);
+  return (
+    <main className="wrap" style={{ maxWidth: 860 }}>
+      <div className="cats" role="group" aria-label="Lọc theo chủ đề">
+        {CATS.map((c) => (
+          <button key={c} type="button" aria-pressed={c === cat} onClick={() => setCat(c)}>{c}</button>
+        ))}
+      </div>
+      <div className="list">
+        {list.map((p) => (
+          <a key={p.id} className="row" href={`#post-${p.id}`}>
+            <span className="t">{p.title} <span className="arr">→</span></span>
+            <span className="r">{p.read}</span>
+          </a>
+        ))}
+      </div>
+    </main>
+  );
+}
 
-  useEffect(() => () => clearTimeout(heroTimer.current), []);
+function Post({ post }) {
+  const [bg, fg] = TAGS[post.cat] || ['#F5F5F5', '#555555'];
+  return (
+    <article className="wrap post" style={{ maxWidth: 680 }}>
+      <a className="back" href="#writing">← Writing</a><br />
+      <span className="tag" style={{ background: bg, color: fg }}>{post.cat}</span>
+      <h1 className="h"><Accent text={post.title} word={post.accent} /></h1>
+      <p className="m">{post.read}</p>
+      {post.body.map((t, i) => <p key={i} className="b">{t}</p>)}
+    </article>
+  );
+}
 
-  const openModal = () => setModal(true);
-  const closeModal = () => { setModal(false); setCopyLabel('sao chép'); };
-  const copyEmail = (e) => {
-    e.stopPropagation();
-    try { navigator.clipboard.writeText(EMAIL); } catch (err) {}
-    setCopyLabel('đã sao chép ✓');
+function Projects() {
+  return (
+    <main className="wrap" style={{ maxWidth: 1000 }}>
+      <p className="lead h">A few things <span className="it">I&apos;ve made.</span></p>
+      <div className="grid">
+        {PROJECTS.map((p, i) => {
+          const [bg, fg] = PROJECT_COLORS[i % PROJECT_COLORS.length];
+          return (
+            <a key={p.id} className="card" href={`#project-${p.id}`}>
+              <div className="thumbw">
+                <div className="thumb" style={{ background: bg, color: fg }}><span className="lbl">{p.name} — thumbnail</span></div>
+              </div>
+              <span className="n">{p.name}<span className="arr">→</span></span>
+            </a>
+          );
+        })}
+      </div>
+    </main>
+  );
+}
+
+function Project({ index }) {
+  const p = PROJECTS[index];
+  const next = PROJECTS[(index + 1) % PROJECTS.length];
+  const [bg, fg] = PROJECT_COLORS[index % PROJECT_COLORS.length];
+  return (
+    <article className="wrap case" style={{ maxWidth: 920 }}>
+      <a className="back" href="#projects">← Projects</a>
+      <div className="cover" style={{ background: bg, color: fg }}><span className="lbl">{p.name} — cover image</span></div>
+      <h1 className="h"><span className="it">{p.name}</span></h1>
+      <p className="s">{p.sub}</p>
+      <p className="d">{p.desc}</p>
+      <div className="gal">
+        {p.gallery.map((g, k) => {
+          const [tb, tf] = GALLERY_TINTS[k % GALLERY_TINTS.length];
+          return <div key={k} style={{ background: tb, color: tf }}><span className="lbl">{g}</span></div>;
+        })}
+      </div>
+      <div className="next">
+        <a className="cta" href={`#project-${next.id}`} style={{ color: '#fff' }}>Tiếp: {next.name} <span className="arr">→</span></a>
+      </div>
+    </article>
+  );
+}
+
+function SipModal({ onClose }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    try { navigator.clipboard.writeText(EMAIL).catch(() => {}); } catch (e) {}
+    setCopied(true);
   };
+  return (
+    <div className="ov" onClick={onClose}>
+      <div className="dlg" role="dialog" aria-modal="true" aria-labelledby="sip-title" onClick={(e) => e.stopPropagation()}>
+        <img className="cup" src="/3d/cup.png" alt="" />
+        <button className="x" type="button" aria-label="Đóng" onClick={onClose}>×</button>
+        <h3 id="sip-title" className="h">Have a <span className="it">sip?</span></h3>
+        <p>Hey, I love talking with you guys! So if you wanna have a sip, drop me a message &lt;3</p>
+        <div className="mail">
+          <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+          <button type="button" onClick={copy}>{copied ? 'Đã copy ✓' : 'Copy'}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
-  const currentPost = POSTS.find((p) => p.id === postId) || { title: '', read: '', body: [] };
-  const currentProject = PROJECTS.find((p) => p.id === projectId) || { name: '', sub: '', desc: '', gallery: [] };
-  const filteredPosts = POSTS.filter((p) => category === 'Tất cả' || p.cat === category);
+export default function Site() {
+  const [route, setRoute] = useState({ page: 'home' });
+  const [cat, setCat] = useState('Tất cả');
+  const [sip, setSip] = useState(false);
+
+  useEffect(() => {
+    const sync = (scroll) => {
+      setRoute(parseHash(window.location.hash));
+      setSip(false);
+      if (scroll) window.scrollTo(0, 0);
+    };
+    sync(false);
+    const onHash = () => sync(true);
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  useEffect(() => {
+    if (!sip) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setSip(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [sip]);
+
+  const openSip = useCallback((e) => { if (e) e.preventDefault(); setSip(true); }, []);
+  const closeSip = useCallback(() => setSip(false), []);
+
+  let view;
+  if (route.page === 'writing') {
+    view = <Shell onEmail={openSip}><Writing cat={cat} setCat={setCat} /></Shell>;
+  } else if (route.page === 'post') {
+    const post = POSTS.find((p) => p.id === route.id);
+    view = <Shell onEmail={openSip}>{post ? <Post post={post} /> : <Writing cat={cat} setCat={setCat} />}</Shell>;
+  } else if (route.page === 'projects') {
+    view = <Shell onEmail={openSip}><Projects /></Shell>;
+  } else if (route.page === 'project') {
+    const i = PROJECTS.findIndex((p) => p.id === route.id);
+    view = <Shell onEmail={openSip}>{i >= 0 ? <Project index={i} /> : <Projects />}</Shell>;
+  } else {
+    view = <Home onSip={openSip} />;
+  }
 
   return (
     <>
-      {page !== 'home' && (
-        <div id="wordmark">
-          <a onClick={() => go({ page: 'home' })} style={{ display: 'flex', alignItems: 'center', lineHeight: 0 }}>
-            <img className="qa-logo" src="/logo.png" alt="Quynh Anh" />
-          </a>
-        </div>
-      )}
-
-      {/* ============ HOME ============ */}
-      {page === 'home' && (
-        <div className="home">
-          <section>
-            <div className="hero-tagline">
-              <p style={{ opacity: heroOpacity }}>{heroText}</p>
-            </div>
-
-            <div className="hero-video">
-              <video autoPlay loop muted playsInline preload="auto">
-                <source src="/hero.mp4" type="video/mp4" />
-              </video>
-              <div className="hotspot" style={{ left: '35.1%', top: '30.3%', width: '24.7%', height: '29.5%' }}
-                onMouseEnter={() => swapHero(HERO_LINES[1])} onMouseLeave={() => swapHero(DEFAULT_TAGLINE)} />
-              <div className="hotspot" style={{ left: '14.4%', top: '19.1%', width: '25.5%', height: '35.9%' }}
-                onMouseEnter={() => swapHero(HERO_LINES[2])} onMouseLeave={() => swapHero(DEFAULT_TAGLINE)} />
-              <div className="hotspot" style={{ left: '41.5%', top: '8%', width: '13.5%', height: '11.1%' }}
-                onMouseEnter={() => swapHero(HERO_LINES[3])} onMouseLeave={() => swapHero(DEFAULT_TAGLINE)} />
-            </div>
-
-            <img className="home-logo qa-logo" src="/logo.png" alt="Quynh Anh" />
-
-            <a className="nav-link underline-y" style={{ top: 32, right: 40, fontSize: 19 }} onClick={openModal}>Have a sip?</a>
-            <a className="nav-link underline-y" style={{ bottom: 34, left: 40, fontSize: 20 }} onClick={() => go({ page: 'writing' })}>Writing</a>
-            <a className="nav-link underline-y" style={{ bottom: 34, right: 40, fontSize: 20 }} onClick={() => go({ page: 'projects' })}>Projects</a>
-
-            <div className="home-social">
-              <a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
-              <span className="dot">·</span>
-              <a onClick={openModal}>Email</a>
-              <span className="dot">·</span>
-              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-            </div>
-          </section>
-        </div>
-      )}
-
-      {/* ============ WRITING LIST ============ */}
-      {page === 'writing' && (
-        <div className="page">
-          <div className="writing-wrap">
-            <div className="cats">
-              {CATS.map((c) => (
-                <a key={c} className={c === category ? 'active' : ''} onClick={() => setCategory(c)}>{c}</a>
-              ))}
-            </div>
-            {filteredPosts.map((p) => (
-              <div key={p.id} className="post-row" onClick={() => go({ page: 'post', postId: p.id })}>
-                <span className="title">{p.title}</span>
-                <span className="read">{p.read}</span>
-              </div>
-            ))}
-          </div>
-          <Footer onEmail={openModal} />
-        </div>
-      )}
-
-      {/* ============ POST DETAIL ============ */}
-      {page === 'post' && (
-        <div className="page">
-          <article className="article">
-            <a className="back" onClick={() => go({ page: 'writing' })}>← Writing</a>
-            <h1>{currentPost.title}</h1>
-            <div className="meta">{currentPost.read}</div>
-            {currentPost.body.map((para, i) => <p key={i}>{para}</p>)}
-          </article>
-          <Footer onEmail={openModal} />
-        </div>
-      )}
-
-      {/* ============ PROJECTS GRID ============ */}
-      {page === 'projects' && (
-        <div className="page">
-          <div className="projects-wrap">
-            <p className="lead">A few things I&apos;ve made.</p>
-            <div className="projects-grid">
-              {PROJECTS.map((p) => (
-                <div key={p.id} className="proj-card" onClick={() => go({ page: 'project', projectId: p.id })}>
-                  <div className="thumb"><span>{p.name} — thumbnail</span></div>
-                  <div className="name">{p.name}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-          <Footer onEmail={openModal} />
-        </div>
-      )}
-
-      {/* ============ PROJECT CASE STUDY ============ */}
-      {page === 'project' && (
-        <div className="page">
-          <article className="case">
-            <a className="back" onClick={() => go({ page: 'projects' })}>← Projects</a>
-            <div className="cover"><span>{currentProject.name} — cover image</span></div>
-            <h1>{currentProject.name}</h1>
-            <div className="sub">{currentProject.sub}</div>
-            <p className="desc">{currentProject.desc}</p>
-            <div className="gallery">
-              {currentProject.gallery.map((g, i) => (
-                <div key={i} className="gcell"><span>{g}</span></div>
-              ))}
-            </div>
-          </article>
-          <Footer onEmail={openModal} />
-        </div>
-      )}
-
-      {/* ============ HAVE A SIP MODAL ============ */}
-      {modal && (
-        <div className="modal-overlay" onClick={closeModal}>
-          <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <a className="modal-close" onClick={closeModal}>×</a>
-            <p>Hey, I love talking with you guys!<br />So if you wanna have a sip, drop me a message &lt;3</p>
-            <div className="modal-actions">
-              <a className="modal-email" href={`mailto:${EMAIL}`}>Email: {EMAIL}</a>
-              <button className="copy-btn" onClick={copyEmail}>{copyLabel}</button>
-            </div>
-          </div>
-        </div>
-      )}
+      <div className="route" key={route.page + (route.id || "")}>{view}</div>
+      {sip && <SipModal onClose={closeSip} />}
     </>
   );
 }
