@@ -55,7 +55,6 @@ function Home({ onSip }) {
           alt=""
           style={{
             left: `${ic.left}%`, top: `${ic.top}%`, width: `${ic.width}vw`, animationDelay: `${ic.delay}s`,
-            '--ml': ic.m[0], '--mt': ic.m[1], '--mw': ic.m[2],
           }}
         />
       ))}
