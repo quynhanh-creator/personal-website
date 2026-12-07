@@ -21,12 +21,12 @@ export const PROJECT_COLORS = [['#6B65F5', '#FFFFFF'], ['#73D5D4', '#171717'], [
 export const GALLERY_TINTS = [['#ECEBFE', '#4B44C9'], ['#E1F6F6', '#135F5F'], ['#F5F5F5', '#555555'], ['#FDF3D8', '#7A5A00']];
 
 // 3D icons scattered around the portrait on the home screen.
-// Desktop: left %, top %, width vw. Phone: left, top, width. delay: float animation offset (s).
+// Desktop only (hidden on phones): left %, top %, width vw. delay: float animation offset (s).
 export const HERO_ICONS = [
-  { name: 'planet', left: 66, top: 65, width: 12.4, delay: 0, m: ['64.6%', '59.2%', '100px'] },
-  { name: 'pisces', left: 20.3, top: 15, width: 11.5, delay: -3, m: ['1.5%', '20.1%', '78px'] },
-  { name: 'star', left: 76, top: 38.7, width: 11.2, delay: -1.5, m: ['78%', '41.5%', '78px'] },
-  { name: 'laptop', left: 10.8, top: 42.6, width: 14, delay: -4, m: ['-1.5%', '42.7%', '92px'] },
-  { name: 'books', left: 72.5, top: 17.1, width: 9.5, delay: -2, m: ['80%', '21.3%', '68px'] },
-  { name: 'shoes', left: 23.6, top: 65.3, width: 11.5, delay: -5, m: ['10.3%', '59.2%', '92px'] }
+  { name: 'planet', left: 65, top: 63.8, width: 15.4, delay: 0 },
+  { name: 'pisces', left: 19.4, top: 13.6, width: 13.2, delay: -3 },
+  { name: 'star', left: 75.2, top: 40, width: 12.85, delay: -1.5 },
+  { name: 'laptop', left: 9.7, top: 41.1, width: 16, delay: -4 },
+  { name: 'books', left: 71.7, top: 15.6, width: 11, delay: -2 },
+  { name: 'shoes', left: 22.6, top: 64, width: 13.3, delay: -5 }
 ];
